@@ -126,6 +126,9 @@ function lightAppearance() {
 }
 
 function pushView(view) {
+  try {
+    if (responds(view, "overrideImage") && view.overrideImage()) return 1;
+  } catch (e) {}
   const bundle = bundleForView(view);
   if (!themed(bundle)) return 0;
   const img = imageFor(bundle);
@@ -240,14 +243,6 @@ function modelHook(self, orig) {
 
 const MODEL_HOOKS = [
   ["SBApplicationIcon", "makeIconImageWithInfo:traitCollection:context:options:"],
-  ["SBApplicationIcon", "iconImageWithInfo:traitCollection:context:options:"],
-  ["SBApplicationIcon", "iconImageWithInfo:traitCollection:options:"],
-  ["SBLeafIcon", "makeIconImageWithInfo:traitCollection:context:options:"],
-  ["SBLeafIcon", "iconImageWithInfo:traitCollection:context:options:"],
-  ["SBLeafIcon", "iconImageWithInfo:traitCollection:options:"],
-  ["SBIcon", "makeIconImageWithInfo:traitCollection:context:options:"],
-  ["SBIcon", "iconImageWithInfo:traitCollection:context:options:"],
-  ["SBIcon", "iconImageWithInfo:traitCollection:options:"],
 ];
 for (const pair of MODEL_HOOKS) {
   let ok = false;
@@ -257,7 +252,7 @@ for (const pair of MODEL_HOOKS) {
 
 // 2. New icon views (page swipe, folder, App Library).
 try {
-  const ok = hook("SBIconView", "setIcon:", (self, orig) => {
+  const ok = PART === 0 && hook("SBIconView", "setIcon:", (self, orig) => {
     orig();
     scheduleSweep();
   });
@@ -267,7 +262,7 @@ try {
 log("SnowBoard", THEME_NAME, "part", PART + 1, Object.keys(THEME).length, "icons",
     device.model || "?", device.system || "?");
 
-after(1.5 + PART * 0.7, sweep);
+after(1.5 + PART * 2.0, sweep);
 
 // 3. Periodic repair sweep (contents reset by launch/resume, cache expiry).
 every(5, () => {
