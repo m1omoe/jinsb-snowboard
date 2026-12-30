@@ -4,7 +4,12 @@ Unofficial port of SnowBoard's icon theming to [34306/jinsb](https://github.com/
 (iOS 27.0-27.2.1 SpringBoard tweak manager), as a JavaScript tweak package.
 Not affiliated with SparkDev (SnowBoard) or 34306 (jinsb).
 
-Status: **v0.1.0, not yet tested on a device.** The script logic is
+Status: **v0.2.0 - full Smartisan Replay theme (2,355 icons) split into
+27 packages** because jinsb caps each package at 2 MB. Install and enable
+every part (`SnowBoard 全量 1/27` ... `27/27`); part 1 carries the common
+icons and updates the old single-package v0.1.0. Alternate-icon variants
+(Variant2-7 in the deb) are not included. Not yet device-verified end to
+end. The script logic is
 syntax-checked and mock-tested locally; which icon-model selectors exist on
 iOS 27.0.1 and whether the override path sticks can only be confirmed from
 the jinsb log on a real phone. The script logs every hook it registers
