@@ -29,6 +29,7 @@
 // seeded into SBHIconImageCache can survive until the next respring.
 
 const THEME_NAME = "/*__THEME_NAME__*/";
+const PART = /*__PART__*/0; // split-theme part index, staggers sweeps
 const THEME = /*__THEME__*/{};
 
 let enabled = true;
@@ -87,7 +88,13 @@ function bundleForView(view) {
 
 function imageFor(bundle) {
   if (images[bundle]) return images[bundle];
-  const b64 = THEME[bundle];
+  let b64 = THEME[bundle];
+  if (typeof b64 === "string" && b64.charAt(0) === "@") {
+    // Alias: same image as another bundle in this part (dedupe).
+    const img = imageFor(b64.slice(1));
+    if (img) images[bundle] = img;
+    return img;
+  }
   if (!b64) return null;
   const NSData = cls("NSData");
   const UIImage = cls("UIImage");
@@ -257,10 +264,10 @@ try {
   log("SnowBoard: hook SBIconView setIcon:", ok ? "ok" : "missing");
 } catch (e) {}
 
-log("SnowBoard 0.1.0", THEME_NAME, Object.keys(THEME).length, "icons",
+log("SnowBoard", THEME_NAME, "part", PART + 1, Object.keys(THEME).length, "icons",
     device.model || "?", device.system || "?");
 
-after(1.5, sweep);
+after(1.5 + PART * 0.7, sweep);
 
 // 3. Periodic repair sweep (contents reset by launch/resume, cache expiry).
 every(5, () => {
@@ -268,7 +275,7 @@ every(5, () => {
   let interval = 10;
   try { interval = Number(pref("repaintSeconds")); } catch (e) {}
   if (!(interval > 0)) return;
-  if (Date.now() - lastSweepAt >= interval * 1000) sweep();
+  if (Date.now() - lastSweepAt >= (interval + PART) * 1000) sweep();
 });
 
 onPrefs(() => {
