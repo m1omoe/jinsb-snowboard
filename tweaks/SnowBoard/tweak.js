@@ -246,7 +246,8 @@ const MODEL_HOOKS = [
 ];
 for (const pair of MODEL_HOOKS) {
   let ok = false;
-  try { ok = hook(pair[0], pair[1], modelHook); } catch (e) {}
+  // Only part 1 hooks the model: 27 chained JS hooks nest too deep and lag.
+  try { ok = PART === 0 && hook(pair[0], pair[1], modelHook); } catch (e) {}
   log("SnowBoard: hook", pair[0], pair[1], ok ? "ok" : "missing");
 }
 
